@@ -22,25 +22,36 @@ from mcp.server.mcpserver.exceptions import ToolError, UnexpectedToolError
 from mcp.types import CallToolResult, TextContent
 from pydantic import Field, ValidationError
 
-from pulsar_mcp import db, search, store
+from pulsar_mcp import db, quiz, recall, search, store
 from pulsar_mcp.errors import PulsarError, invalid_input
 from pulsar_mcp.guidance import next_step
 from pulsar_mcp.models import (
+    QUIZ_LIMIT_DEFAULT,
     AddNoteResult,
     Aliases,
     Author,
     Category,
     ConceptId,
+    Gaps,
+    GetQuizResult,
+    Grade,
+    LearnerAnswer,
     Name,
     NoteIn,
     NoteText,
     Query,
+    QuestionId,
+    QuizLimit,
     QuizQuestions,
+    QuizTarget,
+    RecallText,
+    RecordRecallResult,
     RelatedRefs,
     SaveConceptResult,
     SearchResult,
     Sources,
     SubjectInfo,
+    SubmitQuizResult,
 )
 from pulsar_mcp.subjects import Subject, active_subject
 
@@ -297,3 +308,93 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
+
+@server.tool()
+@tool_errors
+def get_quiz(
+    target: Annotated[
+        QuizTarget,
+        Field(
+            description=(
+                'A concept id for all of that concept\'s questions, or "due" for '
+                "the questions due for review across the library."
+            )
+        ),
+    ],
+    limit: Annotated[
+        QuizLimit,
+        Field(description='With "due": how many questions to return, 1 to 20.'),
+    ] = QUIZ_LIMIT_DEFAULT,
+) -> GetQuizResult:
+    """Fetch quiz questions, with their answers, for review.
+
+    The answers are for you to grade with: ask one question at a time and wait
+    for the learner's answer before you reveal it. Grade the answer yourself, then
+    call submit_quiz_result. With "due", remaining_due says how many are left for
+    another round, and next_due_at says when the next review is due.
+    """
+    subject = active_subject()
+    with db.connect() as conn:
+        if target == "due":
+            return quiz.get_due(conn, subject, clock(), limit)
+        return quiz.get_for_concept(conn, subject, target, clock())
+
+
+@server.tool()
+@tool_errors
+def submit_quiz_result(
+    question_id: Annotated[QuestionId, Field(description="The question's id.")],
+    correct: Annotated[bool, Field(description="Your grade of the learner's answer.")],
+    learner_answer: Annotated[
+        LearnerAnswer | None,
+        Field(description="What the learner answered, in their words."),
+    ] = None,
+) -> SubmitQuizResult:
+    """Record the learner's answer to a quiz question and reschedule it.
+
+    A correct answer moves the question up a box (reviewed later); a wrong one
+    sends it back to box 1 (reviewed tomorrow). If the result has review_note, tell
+    the learner which note to reread and show its text and sources.
+    """
+    with db.connect() as conn:
+        return quiz.submit(
+            conn, active_subject(), question_id, correct, learner_answer, clock()
+        )
+
+
+@server.tool()
+@tool_errors
+def record_recall(
+    concept_id: Annotated[ConceptId, Field(description="The concept recalled.")],
+    grade: Annotated[
+        Grade,
+        Field(
+            description=(
+                "How the recall compared with the saved notes: missed, partial or "
+                "solid."
+            )
+        ),
+    ],
+    gaps: Annotated[
+        Gaps,
+        Field(
+            description=(
+                "What the learner left out or got wrong, one short item each. "
+                "Empty when nothing was missed."
+            )
+        ),
+    ],
+    recall_text: Annotated[
+        RecallText | None,
+        Field(description="The learner's recall, in their own words."),
+    ] = None,
+) -> RecordRecallResult:
+    """Log the learner's free recall of a concept, after comparing it with the notes.
+
+    Recalls are history only: they don't change the quiz schedule or the score.
+    """
+    with db.connect() as conn:
+        return recall.record(
+            conn, active_subject(), concept_id, grade, gaps, recall_text, clock()
+        )
