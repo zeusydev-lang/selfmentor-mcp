@@ -14,14 +14,31 @@ a JSON object: {"code": ..., "message": ..., "field": ..., "details": ...}.
 import functools
 import json
 from collections.abc import Callable
-from typing import Any, cast
+from datetime import UTC, datetime
+from typing import Annotated, Any, cast
 
 from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError, UnexpectedToolError
 from mcp.types import CallToolResult, TextContent
-from pydantic import ValidationError
+from pydantic import Field, ValidationError
 
+from pulsar_mcp import db, store
 from pulsar_mcp.errors import PulsarError, invalid_input
+from pulsar_mcp.models import (
+    AddNoteResult,
+    Aliases,
+    Author,
+    Category,
+    ConceptId,
+    Name,
+    NoteIn,
+    NoteText,
+    QuizQuestions,
+    RelatedRefs,
+    SaveConceptResult,
+    Sources,
+)
+from pulsar_mcp.subjects import active_subject
 
 INSTRUCTIONS = (
     "A personal library of AI engineering concepts, written in the learner's own "
@@ -78,7 +95,144 @@ def tool_errors[**P, R](fn: Callable[P, R]) -> Callable[P, R]:
     return wrapper
 
 
+def clock() -> datetime:
+    """The current time in UTC. Tests replace it with a fixed clock."""
+    return datetime.now(UTC)
+
+
 server = PulsarServer(name="pulsar", instructions=INSTRUCTIONS)
+
+# --- Parameter docs shared by save_concept and add_note -----------------------
+
+ALIASES_DOC = (
+    "Other names for the concept. Include both the acronym and the expanded form, "
+    'such as "RAG" for "Retrieval-Augmented Generation".'
+)
+RELATED_DOC = (
+    "Concepts already saved in this subject that this one relates to, by id, "
+    "title or alias. Links work both ways."
+)
+QUIZ_DOC = (
+    "Optional quiz questions written from this note. Offer the learner a few; each "
+    "needs a question and an answer, and `choices`, if given, must include the "
+    "answer. Questions start due at once."
+)
+
+
+@server.tool()
+@tool_errors
+def save_concept(
+    title: Annotated[
+        Name,
+        Field(
+            description="The concept's name, such as 'Retrieval-Augmented Generation'."
+        ),
+    ],
+    category: Annotated[
+        Category,
+        Field(
+            description="One of the subject's categories, such as rag or embeddings."
+        ),
+    ],
+    note: Annotated[
+        NoteIn,
+        Field(
+            description=(
+                "The first note. Offer the learner two versions: their own recall "
+                "(author learner) and one you write from sources (author claude), and "
+                "save the one they pick. At least one source is required."
+            )
+        ),
+    ],
+    aliases: Annotated[Aliases | None, Field(description=ALIASES_DOC)] = None,
+    related: Annotated[RelatedRefs | None, Field(description=RELATED_DOC)] = None,
+    quiz_questions: Annotated[QuizQuestions | None, Field(description=QUIZ_DOC)] = None,
+    confirm_new: Annotated[
+        bool,
+        Field(
+            description=(
+                "Set true only after a possible_duplicate error, when the learner "
+                "confirms this is a different concept from the candidates."
+            )
+        ),
+    ] = False,
+) -> SaveConceptResult:
+    """Save a new concept in the learner's library, with its first note.
+
+    Use it after search_knowledge returns not_found and the topic fits the subject.
+    If it returns duplicate_concept, use add_note on the existing concept instead.
+    """
+    with db.connect() as conn:
+        view = store.save_concept(
+            conn,
+            active_subject(),
+            title=title,
+            category=category,
+            note=note,
+            aliases=aliases,
+            related=related,
+            quiz_questions=quiz_questions,
+            confirm_new=confirm_new,
+            now=clock(),
+        )
+    return SaveConceptResult(status="saved", concept=view.concept)
+
+
+@server.tool()
+@tool_errors
+def add_note(
+    concept_id: Annotated[ConceptId, Field(description="The id of a saved concept.")],
+    text: Annotated[
+        NoteText | None,
+        Field(
+            description=(
+                "A new note. As with save_concept, offer the learner's version and "
+                "your own version, and save the one they pick."
+            )
+        ),
+    ] = None,
+    author: Annotated[
+        Author | None,
+        Field(description="Who wrote the note: learner or claude. Required with text."),
+    ] = None,
+    sources: Annotated[
+        Sources | None,
+        Field(
+            description="Where the note comes from. At least one, required with text."
+        ),
+    ] = None,
+    verified: Annotated[
+        bool,
+        Field(description="True when the sources were checked against the text."),
+    ] = False,
+    aliases: Annotated[Aliases | None, Field(description=ALIASES_DOC)] = None,
+    related: Annotated[RelatedRefs | None, Field(description=RELATED_DOC)] = None,
+    quiz_questions: Annotated[
+        QuizQuestions | None,
+        Field(description=QUIZ_DOC + " Sent with text, they are tied to that note."),
+    ] = None,
+) -> AddNoteResult:
+    """Add to a concept that is already saved: a note, aliases, links or questions.
+
+    Give at least one of text, aliases, related or quiz_questions. Use it when the
+    learner adds to a concept, confirms a near match (save their wording as an
+    alias), or when save_concept returns duplicate_concept.
+    """
+    with db.connect() as conn:
+        view = store.add_note(
+            conn,
+            active_subject(),
+            concept_id,
+            text=text,
+            author=author,
+            sources=sources,
+            verified=verified,
+            aliases=aliases,
+            related=related,
+            quiz_questions=quiz_questions,
+            now=clock(),
+        )
+    return AddNoteResult(status="updated", concept=view.concept)
 
 
 def main() -> None:

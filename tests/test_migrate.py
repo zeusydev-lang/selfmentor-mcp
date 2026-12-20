@@ -87,3 +87,9 @@ def test_notes_are_searchable_by_full_text(db_conn: psycopg.Connection) -> None:
         " WHERE search_doc @@ websearch_to_tsquery('english', 'rescoring chunks')"
     ).fetchone()
     assert row == (concept_id,)
+
+
+@pytest.mark.db
+def test_connections_use_utc(db_conn: psycopg.Connection) -> None:
+    row = db_conn.execute("SHOW TIME ZONE").fetchone()
+    assert row is not None and row[0] == "UTC"

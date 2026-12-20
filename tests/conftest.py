@@ -110,3 +110,22 @@ def _db_marker_guard(request: pytest.FixtureRequest) -> None:
     """Tests marked `db` get a wiped database, or are skipped without one."""
     if request.node.get_closest_marker("db"):
         request.getfixturevalue("db_conn")
+
+
+@pytest.fixture
+def tool_env(
+    test_database_url: str,
+    subjects_file: Path,
+    clock: Clock,
+    monkeypatch: pytest.MonkeyPatch,
+) -> Clock:
+    """Point the server's tools at the wiped test database and the fixed clock.
+
+    Use it with the `db` marker. DATABASE_URL is replaced for the test only, so a
+    tool call can never reach the real database.
+    """
+    from pulsar_mcp import server
+
+    monkeypatch.setenv(db.DATABASE_URL_VAR, test_database_url)
+    monkeypatch.setattr(server, "clock", clock)
+    return clock

@@ -76,11 +76,11 @@ def _scrub(text: str, password: str | None) -> str:
 
 
 def connect(url: str | None = None) -> psycopg.Connection:
-    """Open a connection to `url` (default: DATABASE_URL)."""
+    """Open a connection to `url` (default: DATABASE_URL), with the session in UTC."""
     url = url or database_url()
     password = _password(url)
     try:
-        return psycopg.connect(url, connect_timeout=CONNECT_TIMEOUT_SECONDS)
+        conn = psycopg.connect(url, connect_timeout=CONNECT_TIMEOUT_SECONDS)
     except psycopg.ProgrammingError:
         # A malformed connection string. Don't echo it: it may hold the password.
         raise PulsarError(
@@ -92,6 +92,10 @@ def connect(url: str | None = None) -> psycopg.Connection:
             "storage_unavailable",
             f"Can't connect to the database at {redact(url)}: {reason}",
         ) from None
+    # Times are stored and returned in UTC, whatever the server's own time zone.
+    conn.execute("SET TIME ZONE 'UTC'")
+    conn.commit()
+    return conn
 
 
 def same_database(a: str, b: str) -> bool:
