@@ -13,7 +13,7 @@ import psycopg
 from dotenv import load_dotenv
 from psycopg.conninfo import conninfo_to_dict, make_conninfo
 
-from pulsar_mcp.errors import PulsarError
+from selfmentor_mcp.errors import SelfMentorError
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DATABASE_URL_VAR = "DATABASE_URL"
@@ -29,7 +29,7 @@ def database_url(var: str = DATABASE_URL_VAR) -> str:
     """The connection string in `var`, or `storage_unavailable` if it isn't set."""
     url = os.environ.get(var, "").strip()
     if not url:
-        raise PulsarError(
+        raise SelfMentorError(
             "storage_unavailable",
             f"{var} is not set. Add it to .env (see .env.example).",
         )
@@ -83,12 +83,12 @@ def connect(url: str | None = None) -> psycopg.Connection:
         conn = psycopg.connect(url, connect_timeout=CONNECT_TIMEOUT_SECONDS)
     except psycopg.ProgrammingError:
         # A malformed connection string. Don't echo it: it may hold the password.
-        raise PulsarError(
+        raise SelfMentorError(
             "storage_unavailable", "The database URL is not a valid connection string."
         ) from None
     except psycopg.OperationalError as error:
         reason = _scrub(str(error).strip(), password)
-        raise PulsarError(
+        raise SelfMentorError(
             "storage_unavailable",
             f"Can't connect to the database at {redact(url)}: {reason}",
         ) from None

@@ -8,10 +8,10 @@ from typing import Any
 import psycopg
 import pytest
 
-from pulsar_mcp import quiz, store
-from pulsar_mcp.errors import PulsarError
-from pulsar_mcp.models import NoteIn, QuizQuestionIn
-from pulsar_mcp.subjects import Subject, active_subject
+from selfmentor_mcp import quiz, store
+from selfmentor_mcp.errors import SelfMentorError
+from selfmentor_mcp.models import NoteIn, QuizQuestionIn
+from selfmentor_mcp.subjects import Subject, active_subject
 
 AT = datetime(2026, 1, 1, 9, tzinfo=UTC)
 
@@ -115,7 +115,7 @@ def test_concept_without_questions(
 
 @pytest.mark.db
 def test_unknown_concept(db_conn: Any, subject: Subject, clock: Any) -> None:
-    with pytest.raises(PulsarError) as caught:
+    with pytest.raises(SelfMentorError) as caught:
         quiz.get_for_concept(db_conn, subject, 999, clock())
     assert caught.value.code == "concept_not_found"
 
@@ -184,7 +184,7 @@ def test_attempt_recorded_with_an_answer(
 def test_unknown_question_records_nothing(
     db_conn: Any, subject: Subject, clock: Any
 ) -> None:
-    with pytest.raises(PulsarError) as caught:
+    with pytest.raises(SelfMentorError) as caught:
         quiz.submit(db_conn, subject, 999, True, None, clock())
     assert (caught.value.code, caught.value.field) == (
         "question_not_found",

@@ -4,9 +4,9 @@ from pathlib import Path
 
 import pytest
 
-from pulsar_mcp.guidance import next_step
-from pulsar_mcp.models import Candidate
-from pulsar_mcp.subjects import Subject, active_subject
+from selfmentor_mcp.guidance import next_step
+from selfmentor_mcp.models import Candidate
+from selfmentor_mcp.subjects import Subject, active_subject
 
 
 @pytest.fixture

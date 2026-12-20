@@ -1,8 +1,8 @@
-# pulsar-mcp
+# selfmentor-mcp
 
 A mentor you build yourself: an MCP knowledge store with search, save, and spaced-review quizzes.
 
-pulsar is a local MCP server that keeps a personal library of AI engineering concepts in your own words. Your own Claude (for example, Claude Code) talks to it over stdio. The server stores your notes, finds them again, and schedules quiz reviews. It never calls an LLM itself: Claude does the summarizing, the note drafts, the quiz questions and the grading, working from your saved notes.
+selfmentor is a local MCP server that keeps a personal library of AI engineering concepts in your own words. Your own Claude (for example, Claude Code) talks to it over stdio. The server stores your notes, finds them again, and schedules quiz reviews. It never calls an LLM itself: Claude does the summarizing, the note drafts, the quiz questions and the grading, working from your saved notes.
 
 ## Status
 
@@ -24,7 +24,7 @@ uv sync
 
 ### 2. Create the databases
 
-You need two databases: `pulsar` for your library, and `pulsar_test`, which the tests wipe before every test.
+You need two databases: `pulsar` for your library, and `pulsar_test`, which the tests wipe before every test. (The database and role keep the project's earlier name, pulsar.)
 
 **Native Postgres** (this repo assumes Postgres 18 on port 5433). Run this once as the `postgres` superuser, choosing a password for the `pulsar` role:
 
@@ -58,8 +58,8 @@ TEST_DATABASE_URL=postgresql://pulsar:choose-a-password@localhost:5433/pulsar_te
 ### 4. Run the migrations
 
 ```bash
-uv run python -m pulsar_mcp.migrate          # the pulsar database
-uv run python -m pulsar_mcp.migrate --test   # the pulsar_test database (pytest also does this)
+uv run python -m selfmentor_mcp.migrate          # the pulsar database
+uv run python -m selfmentor_mcp.migrate --test   # the pulsar_test database (pytest also does this)
 ```
 
 Each run applies only the files in `migrations/` that haven't been applied yet, and prints "up to date" when there is nothing to do.
@@ -74,16 +74,16 @@ Tests marked `db` use `TEST_DATABASE_URL`. They are skipped, not failed, when th
 
 ## Connect from Claude Code
 
-The repo ships a project-scoped [`.mcp.json`](.mcp.json) that starts the server with `uv run pulsar-mcp`:
+The repo ships a project-scoped [`.mcp.json`](.mcp.json) that starts the server with `uv run selfmentor-mcp`:
 
 1. Open Claude Code in this folder (`claude` from the repo root).
-2. Approve the `pulsar` server when Claude Code asks about the project's MCP servers.
-3. Run `/mcp`: it should show `pulsar` as connected, with six tools.
+2. Approve the `selfmentor` server when Claude Code asks about the project's MCP servers.
+3. Run `/mcp`: it should show `selfmentor` as connected, with six tools.
 
 To use the library from other folders, add it at user scope instead:
 
 ```bash
-claude mcp add --scope user pulsar -- uv run --directory /path/to/pulsar-mcp pulsar-mcp
+claude mcp add --scope user selfmentor -- uv run --directory /path/to/selfmentor-mcp selfmentor-mcp
 ```
 
 ## The learning loop
@@ -112,11 +112,11 @@ New questions are due straight away. A right answer moves a question up a box an
 
 ## Subjects and categories
 
-[`subjects.toml`](subjects.toml) lists the subject and its categories (`llm-fundamentals`, `prompting`, `rag`, `embeddings`, `agents`, `evals`, `safety`, `mlops`, `data`). To add a category, add it to the list and restart the server: no migration is needed. Set `PULSAR_SUBJECTS_FILE` to use another file.
+[`subjects.toml`](subjects.toml) lists the subject and its categories (`llm-fundamentals`, `prompting`, `rag`, `embeddings`, `agents`, `evals`, `safety`, `mlops`, `data`). To add a category, add it to the list and restart the server: no migration is needed. Set `SELFMENTOR_SUBJECTS_FILE` to use another file.
 
 ## Layout
 
-- `src/pulsar_mcp/`: the server (`server.py`) and its modules (`store`, `search`, `guidance`, `quiz`, `recall`, `models`, `names`, `subjects`, `db`, `migrate`, `errors`)
+- `src/selfmentor_mcp/`: the server (`server.py`) and its modules (`store`, `search`, `guidance`, `quiz`, `recall`, `models`, `names`, `subjects`, `db`, `migrate`, `errors`)
 - `migrations/`: the SQL schema, applied in order
 - `db/setup.sql`, `docker-compose.yml`: database setup
 - `tests/`: pytest suite (pure unit tests, `db` tests, and `mcp.Client` tool tests)

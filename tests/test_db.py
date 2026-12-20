@@ -2,8 +2,8 @@
 
 import pytest
 
-from pulsar_mcp import db
-from pulsar_mcp.errors import PulsarError
+from selfmentor_mcp import db
+from selfmentor_mcp.errors import SelfMentorError
 
 
 def test_redact_hides_the_password() -> None:
@@ -28,7 +28,7 @@ def test_redact_hides_an_unparseable_url_completely() -> None:
 
 def test_missing_url_is_storage_unavailable(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv(db.DATABASE_URL_VAR, raising=False)
-    with pytest.raises(PulsarError) as caught:
+    with pytest.raises(SelfMentorError) as caught:
         db.database_url()
     assert caught.value.code == "storage_unavailable"
     assert db.DATABASE_URL_VAR in caught.value.message
@@ -36,7 +36,7 @@ def test_missing_url_is_storage_unavailable(monkeypatch: pytest.MonkeyPatch) -> 
 
 def test_blank_url_counts_as_missing(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv(db.DATABASE_URL_VAR, "   ")
-    with pytest.raises(PulsarError) as caught:
+    with pytest.raises(SelfMentorError) as caught:
         db.database_url()
     assert caught.value.code == "storage_unavailable"
 
@@ -44,7 +44,7 @@ def test_blank_url_counts_as_missing(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_unreachable_database_hides_the_password() -> None:
     # Port 1 on localhost refuses connections, so this fails fast without a server.
     url = "postgresql://pulsar:s3cret-pw@localhost:1/pulsar"
-    with pytest.raises(PulsarError) as caught:
+    with pytest.raises(SelfMentorError) as caught:
         db.connect(url)
     assert caught.value.code == "storage_unavailable"
     assert "s3cret-pw" not in caught.value.message
@@ -52,14 +52,14 @@ def test_unreachable_database_hides_the_password() -> None:
 
 
 def test_malformed_url_hides_the_password() -> None:
-    with pytest.raises(PulsarError) as caught:
+    with pytest.raises(SelfMentorError) as caught:
         db.connect("postgresql://pulsar:s3cret-pw@localhost:notaport/pulsar")
     assert caught.value.code == "storage_unavailable"
     assert "s3cret-pw" not in caught.value.message
 
 
 def test_error_body_leaves_out_empty_parts() -> None:
-    error = PulsarError("invalid_input", "Title is blank.", field="title")
+    error = SelfMentorError("invalid_input", "Title is blank.", field="title")
     assert error.to_dict() == {
         "code": "invalid_input",
         "message": "Title is blank.",

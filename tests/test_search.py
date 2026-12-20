@@ -6,10 +6,10 @@ from typing import Any
 import psycopg
 import pytest
 
-from pulsar_mcp import search, store
-from pulsar_mcp.errors import PulsarError
-from pulsar_mcp.models import NoteIn
-from pulsar_mcp.subjects import Subject, active_subject
+from selfmentor_mcp import search, store
+from selfmentor_mcp.errors import SelfMentorError
+from selfmentor_mcp.models import NoteIn
+from selfmentor_mcp.subjects import Subject, active_subject
 
 pytestmark = pytest.mark.db
 
@@ -174,6 +174,6 @@ def test_not_found(save: Any, find: Any) -> None:
 
 
 def test_blank_query(find: Any) -> None:
-    with pytest.raises(PulsarError) as caught:
+    with pytest.raises(SelfMentorError) as caught:
         find("   ")
     assert (caught.value.code, caught.value.field) == ("invalid_input", "query")

@@ -6,7 +6,7 @@ from typing import Any
 import pytest
 from mcp import Client
 
-from pulsar_mcp.server import server
+from selfmentor_mcp.server import server
 
 pytestmark = [pytest.mark.db, pytest.mark.anyio]
 

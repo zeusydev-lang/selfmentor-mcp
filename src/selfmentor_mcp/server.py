@@ -1,7 +1,7 @@
-"""The pulsar MCP server: a personal library of AI engineering concepts.
+"""The selfmentor MCP server: a personal library of AI engineering concepts.
 
 Run it over stdio:
-  uv run pulsar-mcp
+  uv run selfmentor-mcp
 
 The server never calls an LLM. The calling Claude summarizes notes, drafts note
 versions, writes and grades quiz questions, and judges whether a topic is in
@@ -22,10 +22,10 @@ from mcp.server.mcpserver.exceptions import ToolError, UnexpectedToolError
 from mcp.types import CallToolResult, TextContent
 from pydantic import Field, ValidationError
 
-from pulsar_mcp import db, quiz, recall, search, store
-from pulsar_mcp.errors import PulsarError, invalid_input
-from pulsar_mcp.guidance import next_step
-from pulsar_mcp.models import (
+from selfmentor_mcp import db, quiz, recall, search, store
+from selfmentor_mcp.errors import SelfMentorError, invalid_input
+from selfmentor_mcp.guidance import next_step
+from selfmentor_mcp.models import (
     QUIZ_LIMIT_DEFAULT,
     AddNoteResult,
     Aliases,
@@ -53,7 +53,7 @@ from pulsar_mcp.models import (
     SubjectInfo,
     SubmitQuizResult,
 )
-from pulsar_mcp.subjects import Subject, active_subject
+from selfmentor_mcp.subjects import Subject, active_subject
 
 INSTRUCTIONS = (
     "A personal library of AI engineering concepts, written in the learner's own "
@@ -63,13 +63,13 @@ INSTRUCTIONS = (
 )
 
 
-def error_result(error: PulsarError) -> CallToolResult:
+def error_result(error: SelfMentorError) -> CallToolResult:
     """An MCP error result whose only content is the error's JSON."""
     text = json.dumps(error.to_dict())
     return CallToolResult(content=[TextContent(type="text", text=text)], is_error=True)
 
 
-class PulsarServer(MCPServer):
+class SelfMentorServer(MCPServer):
     """MCPServer that reports rejected tool arguments as `invalid_input` JSON.
 
     The SDK validates arguments against the input schema before a tool runs and
@@ -92,7 +92,7 @@ class PulsarServer(MCPServer):
 
 
 def tool_errors[**P, R](fn: Callable[P, R]) -> Callable[P, R]:
-    """Return a PulsarError (or a validation error in the body) as a JSON error.
+    """Return a SelfMentorError (or a validation error in the body) as a JSON error.
 
     The wrapper keeps the tool's signature and return annotation, so its input
     and output schemas are unchanged; the SDK passes a CallToolResult through.
@@ -102,7 +102,7 @@ def tool_errors[**P, R](fn: Callable[P, R]) -> Callable[P, R]:
     def wrapper(*args: P.args, **kwargs: P.kwargs) -> R:
         try:
             return fn(*args, **kwargs)
-        except PulsarError as error:
+        except SelfMentorError as error:
             return cast(R, error_result(error))
         except ValidationError as error:
             return cast(R, error_result(invalid_input(error)))
@@ -115,7 +115,7 @@ def clock() -> datetime:
     return datetime.now(UTC)
 
 
-server = PulsarServer(name="pulsar", instructions=INSTRUCTIONS)
+server = SelfMentorServer(name="selfmentor", instructions=INSTRUCTIONS)
 
 
 def subject_info(subject: Subject) -> SubjectInfo:
