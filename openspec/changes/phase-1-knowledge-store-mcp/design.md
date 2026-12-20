@@ -62,7 +62,7 @@ The near-duplicate guard in `save_concept` calls the same candidate function for
 
 ### Concept assembly
 One function, `load_concept(conn, id, now)`, builds the `Concept`, `Progress` and `related` used by search, by both write tools and by `submit_quiz_result`, so every tool returns the same shape:
-- notes in id order, each with its sources; `sources` is the combined list with duplicates removed (exact text after trimming), in first-seen order
+- notes in id order, each with its sources; `sources` is the combined list with duplicates removed, in first-seen order. Two sources count as the same when they match after `normalize()` (trimmed, single-spaced, case-folded), so "Lewis 2020" and "lewis 2020" appear once, spelled as first seen. Each note still keeps its own sources exactly as saved.
 - `verified` = every note verified; `has_quiz` = at least one question
 - related = explicit links (both directions), then same-category concepts ordered by `updated_at desc`, up to 5 in total
 
