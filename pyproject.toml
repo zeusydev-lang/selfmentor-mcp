@@ -2,6 +2,8 @@
 name = "pulsar-mcp"
 version = "0.1.0"
 description = "A mentor you build yourself: an MCP knowledge store with search, save, and spaced-review quizzes"
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [
     { name = "Vijay Kauvangal - (Personal Dev)", email = "kauv.dev@gmail.com" }
 ]
