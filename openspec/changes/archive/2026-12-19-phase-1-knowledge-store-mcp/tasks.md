@@ -44,7 +44,7 @@
 
 - [x] 6.1 Add a project-scoped `.mcp.json` launching `uv run pulsar-mcp`; add an `mcp.Client` test that lists exactly the six tools, each with an output schema; verify it passes
 - [x] 6.2 Update README (database setup with `db/setup.sql` or Docker, migrations, `.env`, `subjects.toml`, running the tests, connecting from Claude Code, the recall → search → quiz flow) and the CLAUDE.md commands; verify the README steps work on fresh `pulsar` and `pulsar_test` databases
-- [ ] 6.3 End-to-end check from Claude Code: `/mcp` shows pulsar connected; recall a topic, see `not_found` → save_new, save it with a source and quiz; search it again (found + recall_first, record_recall logged); add a note and an alias; get the due quiz, answer one wrongly (review_note) and one correctly; ask about an out-of-scope topic and see that nothing is saved; record the outcome in the PR description
+- [x] 6.3 End-to-end check from Claude Code: `/mcp` shows pulsar connected; recall a topic, see `not_found` → save_new, save it with a source and quiz; search it again (found + recall_first, record_recall logged); add a note and an alias; get the due quiz, answer one wrongly (review_note) and one correctly; ask about an out-of-scope topic and see that nothing is saved; record the outcome in the PR description (checked 2026-12-19/20 in Claude Code and Desktop; the add-note and wrong-answer steps are covered by the mcp.Client tests at the user's call; results on #7)
 - [x] 6.4 Run `uv run ruff format .`, `uv run ruff check .` and `uv run pytest`; verify all are clean and no LLM SDK appears in `uv tree`
 
 ## Workflow follow-up
