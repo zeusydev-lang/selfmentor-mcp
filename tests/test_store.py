@@ -6,11 +6,11 @@ from typing import Any
 import psycopg
 import pytest
 
-from pulsar_mcp import store
-from pulsar_mcp.errors import PulsarError
-from pulsar_mcp.models import NoteIn, QuizQuestionIn
-from pulsar_mcp.store import ConceptView
-from pulsar_mcp.subjects import Subject, active_subject
+from selfmentor_mcp import store
+from selfmentor_mcp.errors import SelfMentorError
+from selfmentor_mcp.models import NoteIn, QuizQuestionIn
+from selfmentor_mcp.store import ConceptView
+from selfmentor_mcp.subjects import Subject, active_subject
 
 pytestmark = pytest.mark.db
 
@@ -57,8 +57,8 @@ def _count(conn: psycopg.Connection, table: str) -> int:
     return row[0]
 
 
-def _error(call: Any, *args: Any, **kwargs: Any) -> PulsarError:
-    with pytest.raises(PulsarError) as caught:
+def _error(call: Any, *args: Any, **kwargs: Any) -> SelfMentorError:
+    with pytest.raises(SelfMentorError) as caught:
         call(*args, **kwargs)
     return caught.value
 

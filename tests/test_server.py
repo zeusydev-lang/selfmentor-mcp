@@ -7,9 +7,9 @@ import pytest
 from mcp import Client
 from pydantic import BaseModel, Field
 
-from pulsar_mcp.db import PROJECT_ROOT
-from pulsar_mcp.errors import PulsarError
-from pulsar_mcp.server import PulsarServer, server, tool_errors
+from selfmentor_mcp.db import PROJECT_ROOT
+from selfmentor_mcp.errors import SelfMentorError
+from selfmentor_mcp.server import SelfMentorServer, server, tool_errors
 
 
 @pytest.fixture
@@ -21,14 +21,14 @@ class Echo(BaseModel):
     title: str
 
 
-def _demo_server() -> PulsarServer:
-    demo = PulsarServer(name="demo")
+def _demo_server() -> SelfMentorServer:
+    demo = SelfMentorServer(name="demo")
 
     @demo.tool()
     @tool_errors
     def fail(title: str) -> Echo:
         """Always fails with a structured error."""
-        raise PulsarError("invalid_input", "Title is blank.", field="title")
+        raise SelfMentorError("invalid_input", "Title is blank.", field="title")
 
     @demo.tool()
     @tool_errors
@@ -58,7 +58,7 @@ async def test_server_starts_and_lists_tools() -> None:
 
 
 @pytest.mark.anyio
-async def test_pulsar_error_is_a_json_error_result() -> None:
+async def test_selfmentor_error_is_a_json_error_result() -> None:
     async with Client(_demo_server()) as client:
         result = await client.call_tool("fail", {"title": ""})
     assert _error_body(result) == {
@@ -128,6 +128,6 @@ async def test_exactly_the_six_tools_each_with_schemas() -> None:
 
 def test_mcp_json_launches_the_server() -> None:
     config = json.loads((PROJECT_ROOT / ".mcp.json").read_text(encoding="utf-8"))
-    pulsar = config["mcpServers"]["pulsar"]
-    assert (pulsar["command"], pulsar["args"]) == ("uv", ["run", "pulsar-mcp"])
-    assert "env" not in pulsar  # the password stays in .env
+    entry = config["mcpServers"]["selfmentor"]
+    assert (entry["command"], entry["args"]) == ("uv", ["run", "selfmentor-mcp"])
+    assert "env" not in entry  # the password stays in .env

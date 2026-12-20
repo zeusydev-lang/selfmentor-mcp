@@ -5,7 +5,7 @@ from pathlib import Path
 import psycopg
 import pytest
 
-from pulsar_mcp import migrate
+from selfmentor_mcp import migrate
 
 EXPECTED_TABLES = {
     "concepts",

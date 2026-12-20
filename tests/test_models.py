@@ -6,8 +6,8 @@ from typing import Any
 import pytest
 from pydantic import ValidationError, validate_call
 
-from pulsar_mcp.errors import invalid_input
-from pulsar_mcp.models import (
+from selfmentor_mcp.errors import invalid_input
+from selfmentor_mcp.models import (
     Aliases,
     Category,
     Concept,

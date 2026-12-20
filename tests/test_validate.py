@@ -4,9 +4,9 @@ from typing import Any
 
 import pytest
 
-from pulsar_mcp.errors import PulsarError
-from pulsar_mcp.models import QuizQuestionIn
-from pulsar_mcp.store import validate_write
+from selfmentor_mcp.errors import SelfMentorError
+from selfmentor_mcp.models import QuizQuestionIn
+from selfmentor_mcp.store import validate_write
 
 NOTE = {
     "text": "Retrieve, then generate.",
@@ -30,8 +30,8 @@ def _add(**kwargs: Any) -> Any:
     return validate_write(new=False, **kwargs)
 
 
-def _error(call: Any, **kwargs: Any) -> PulsarError:
-    with pytest.raises(PulsarError) as caught:
+def _error(call: Any, **kwargs: Any) -> SelfMentorError:
+    with pytest.raises(SelfMentorError) as caught:
         call(**kwargs)
     return caught.value
 

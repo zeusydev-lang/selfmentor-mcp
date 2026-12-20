@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from pulsar_mcp.subjects import (
+from selfmentor_mcp.subjects import (
     DEFAULT_SUBJECTS_FILE,
     SubjectConfigError,
     active_subject,
@@ -42,7 +42,7 @@ def _write(tmp_path: Path, text: str) -> Path:
 def test_shipped_config_has_ai_engineering_with_nine_categories(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.delenv("PULSAR_SUBJECTS_FILE", raising=False)
+    monkeypatch.delenv("SELFMENTOR_SUBJECTS_FILE", raising=False)
     assert subjects_path() == DEFAULT_SUBJECTS_FILE
     subject = active_subject()
     assert subject.id == "ai-engineering"

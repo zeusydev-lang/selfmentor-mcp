@@ -14,9 +14,9 @@ from decimal import ROUND_HALF_UP, Decimal
 import psycopg
 from psycopg.rows import dict_row
 
-from pulsar_mcp import store
-from pulsar_mcp.errors import PulsarError
-from pulsar_mcp.models import (
+from selfmentor_mcp import store
+from selfmentor_mcp.errors import SelfMentorError
+from selfmentor_mcp.models import (
     QUIZ_LIMIT_DEFAULT,
     GetQuizResult,
     QuizConcept,
@@ -24,7 +24,7 @@ from pulsar_mcp.models import (
     ReviewNote,
     SubmitQuizResult,
 )
-from pulsar_mcp.subjects import Subject
+from selfmentor_mcp.subjects import Subject
 
 INTERVALS = {1: 1, 2: 3, 3: 7, 4: 14, 5: 30}  # days
 TOP_BOX = max(INTERVALS)
@@ -158,8 +158,8 @@ def get_due(
 # --- Recording an answer --------------------------------------------------------
 
 
-def question_not_found(question_id: int) -> PulsarError:
-    return PulsarError(
+def question_not_found(question_id: int) -> SelfMentorError:
+    return SelfMentorError(
         "question_not_found",
         f"No quiz question has id {question_id}. Use get_quiz to list them.",
         field="question_id",

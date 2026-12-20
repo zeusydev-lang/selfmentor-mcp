@@ -1,7 +1,7 @@
 """Apply the SQL files in migrations/ in order, each one once.
 
-  uv run python -m pulsar_mcp.migrate          # the main database (DATABASE_URL)
-  uv run python -m pulsar_mcp.migrate --test   # the test database (TEST_DATABASE_URL)
+  uv run python -m selfmentor_mcp.migrate         # main database (DATABASE_URL)
+  uv run python -m selfmentor_mcp.migrate --test  # test database (TEST_DATABASE_URL)
 
 Applied files are recorded in schema_migrations, so running it again does nothing.
 """
@@ -12,8 +12,8 @@ from pathlib import Path
 
 import psycopg
 
-from pulsar_mcp import db
-from pulsar_mcp.errors import PulsarError
+from selfmentor_mcp import db
+from selfmentor_mcp.errors import SelfMentorError
 
 MIGRATIONS_DIR = db.PROJECT_ROOT / "migrations"
 # Any fixed number works; it only stops two runs from migrating at the same time.
@@ -65,7 +65,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         url = db.database_url(var)
         applied = migrate(url)
-    except PulsarError as error:
+    except SelfMentorError as error:
         print(f"Migration failed: {error.message}", file=sys.stderr)
         return 1
     except psycopg.Error as error:

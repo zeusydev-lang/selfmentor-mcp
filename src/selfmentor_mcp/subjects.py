@@ -19,10 +19,10 @@ from pydantic import (
     field_validator,
 )
 
-from pulsar_mcp.db import PROJECT_ROOT
-from pulsar_mcp.errors import field_path
+from selfmentor_mcp.db import PROJECT_ROOT
+from selfmentor_mcp.errors import field_path
 
-SUBJECTS_FILE_VAR = "PULSAR_SUBJECTS_FILE"
+SUBJECTS_FILE_VAR = "SELFMENTOR_SUBJECTS_FILE"
 DEFAULT_SUBJECTS_FILE = PROJECT_ROOT / "subjects.toml"
 
 # Lower-case words joined by hyphens, such as `llm-fundamentals`.
@@ -60,7 +60,7 @@ class _SubjectsFile(BaseModel):
 
 
 def subjects_path() -> Path:
-    """The config file in use: `PULSAR_SUBJECTS_FILE` if set, else the repo's."""
+    """The config file in use: `SELFMENTOR_SUBJECTS_FILE` if set, else the repo's."""
     override = os.environ.get(SUBJECTS_FILE_VAR, "").strip()
     return Path(override) if override else DEFAULT_SUBJECTS_FILE
 

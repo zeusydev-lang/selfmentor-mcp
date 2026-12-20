@@ -15,11 +15,11 @@ from datetime import datetime
 import psycopg
 from psycopg.rows import dict_row
 
-from pulsar_mcp import store
-from pulsar_mcp.errors import PulsarError
-from pulsar_mcp.models import Candidate, Status
-from pulsar_mcp.names import normalize
-from pulsar_mcp.subjects import Subject
+from selfmentor_mcp import store
+from selfmentor_mcp.errors import SelfMentorError
+from selfmentor_mcp.models import Candidate, Status
+from selfmentor_mcp.names import normalize
+from selfmentor_mcp.subjects import Subject
 
 MAX_CANDIDATES = 5
 
@@ -118,7 +118,7 @@ def find(
 ) -> SearchOutcome:
     """Look a query up: found, close, several or not_found."""
     if not query.strip():
-        raise PulsarError("invalid_input", "query is blank.", field="query")
+        raise SelfMentorError("invalid_input", "query is blank.", field="query")
     concept_id = exact_match(conn, subject.id, query)
     if concept_id is not None:
         view = store.load_concept(conn, concept_id, now)

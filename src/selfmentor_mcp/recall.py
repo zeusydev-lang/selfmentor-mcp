@@ -7,10 +7,10 @@ from typing import get_args
 import psycopg
 from psycopg.types.json import Jsonb
 
-from pulsar_mcp import store
-from pulsar_mcp.errors import PulsarError
-from pulsar_mcp.models import Grade, RecordRecallResult
-from pulsar_mcp.subjects import Subject
+from selfmentor_mcp import store
+from selfmentor_mcp.errors import SelfMentorError
+from selfmentor_mcp.models import Grade, RecordRecallResult
+from selfmentor_mcp.subjects import Subject
 
 GRADES = get_args(Grade)
 
@@ -26,13 +26,13 @@ def record(
 ) -> RecordRecallResult:
     """Log one recall of a concept and return the learner's updated progress."""
     if grade not in GRADES:
-        raise PulsarError(
+        raise SelfMentorError(
             "invalid_input", "grade must be missed, partial or solid.", field="grade"
         )
     clean_gaps = []
     for i, gap in enumerate(gaps):
         if not gap.strip():
-            raise PulsarError("invalid_input", "A gap is blank.", field=f"gaps.{i}")
+            raise SelfMentorError("invalid_input", "A gap is blank.", field=f"gaps.{i}")
         clean_gaps.append(gap.strip())
     text = recall_text if recall_text and recall_text.strip() else None
 

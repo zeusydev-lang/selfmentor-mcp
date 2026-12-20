@@ -17,8 +17,8 @@ from pathlib import Path
 import psycopg
 import pytest
 
-from pulsar_mcp import db, migrate
-from pulsar_mcp.errors import PulsarError
+from selfmentor_mcp import db, migrate
+from selfmentor_mcp.errors import SelfMentorError
 
 FIXED_NOW = datetime(2026, 1, 1, 9, 0, tzinfo=UTC)
 
@@ -59,7 +59,7 @@ def subjects_file(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     """A known subjects config, used instead of the repo's subjects.toml."""
     path = tmp_path / "subjects.toml"
     path.write_text(TEST_SUBJECTS_TOML, encoding="utf-8")
-    monkeypatch.setenv("PULSAR_SUBJECTS_FILE", str(path))
+    monkeypatch.setenv("SELFMENTOR_SUBJECTS_FILE", str(path))
     return path
 
 
@@ -81,7 +81,7 @@ def test_database_url() -> str:
     try:
         url = db.database_url(db.TEST_DATABASE_URL_VAR)
         migrate.migrate(url)
-    except PulsarError as error:
+    except SelfMentorError as error:
         pytest.skip(f"No test database: {error.message}")
     return url
 
@@ -124,7 +124,7 @@ def tool_env(
     Use it with the `db` marker. DATABASE_URL is replaced for the test only, so a
     tool call can never reach the real database.
     """
-    from pulsar_mcp import server
+    from selfmentor_mcp import server
 
     monkeypatch.setenv(db.DATABASE_URL_VAR, test_database_url)
     monkeypatch.setattr(server, "clock", clock)

@@ -16,9 +16,9 @@ from psycopg import errors as pg_errors
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
-from pulsar_mcp import quiz, search
-from pulsar_mcp.errors import PulsarError
-from pulsar_mcp.models import (
+from selfmentor_mcp import quiz, search
+from selfmentor_mcp.errors import SelfMentorError
+from selfmentor_mcp.models import (
     Author,
     Candidate,
     Concept,
@@ -28,8 +28,8 @@ from pulsar_mcp.models import (
     QuizQuestionIn,
     Related,
 )
-from pulsar_mcp.names import initials, normalize
-from pulsar_mcp.subjects import Subject
+from selfmentor_mcp.names import initials, normalize
+from selfmentor_mcp.subjects import Subject
 
 AUTHORS = get_args(Author)
 MAX_RELATED_SHOWN = 5
@@ -75,8 +75,8 @@ class Write:
     quiz_questions: list[QuestionDraft]
 
 
-def _invalid(field: str | None, message: str) -> PulsarError:
-    return PulsarError("invalid_input", message, field=field)
+def _invalid(field: str | None, message: str) -> SelfMentorError:
+    return SelfMentorError("invalid_input", message, field=field)
 
 
 def _blank(value: str | None) -> bool:
@@ -181,7 +181,7 @@ def _validate_note(
         raise _invalid(f"{prefix}author", "author must be learner or claude.")
     clean_sources = list(dict.fromkeys(s.strip() for s in sources or [] if s.strip()))
     if not clean_sources:
-        raise PulsarError(
+        raise SelfMentorError(
             "missing_sources",
             "Every note needs at least one source, such as a paper, book, course or "
             "URL. Nothing was saved.",
@@ -224,8 +224,8 @@ class ConceptView:
     related: list[Related]
 
 
-def concept_not_found(concept_id: int) -> PulsarError:
-    return PulsarError(
+def concept_not_found(concept_id: int) -> SelfMentorError:
+    return SelfMentorError(
         "concept_not_found",
         f"No concept has id {concept_id}. Search for it with search_knowledge.",
         field="concept_id",
@@ -367,20 +367,20 @@ def transaction(conn: psycopg.Connection) -> Iterator[None]:
     except pg_errors.UniqueViolation as error:
         if error.diag.constraint_name != NAME_CONSTRAINT:
             raise
-        raise PulsarError(
+        raise SelfMentorError(
             "duplicate_concept",
             "That title or alias was just saved for another concept. Search for it "
             "and use add_note instead. Nothing was saved.",
         ) from None
     except psycopg.OperationalError:
-        raise PulsarError(
+        raise SelfMentorError(
             "storage_unavailable",
             "Lost the connection to the database. Nothing was saved.",
         ) from None
 
 
-def _out_of_scope(category: str, subject: Subject) -> PulsarError:
-    return PulsarError(
+def _out_of_scope(category: str, subject: Subject) -> SelfMentorError:
+    return SelfMentorError(
         "out_of_scope",
         f'"{category}" isn\'t a category of {subject.name}. Use one of: '
         f"{', '.join(subject.categories)}.",
@@ -414,7 +414,7 @@ def _check_clashes(
         hit = taken.get(normalize(name.value))
         if hit:
             cid, title = hit
-            raise PulsarError(
+            raise SelfMentorError(
                 "duplicate_concept",
                 f'"{name.value}" is already saved as concept {cid}, "{title}". '
                 f"Use add_note with concept_id {cid} to add to it. Nothing was saved.",
@@ -598,7 +598,7 @@ def _guard_near_duplicates(
         return
     listed = list(found.values())[: search.MAX_CANDIDATES]
     titles = "; ".join(f'"{c.title}" (concept {c.id})' for c in listed)
-    raise PulsarError(
+    raise SelfMentorError(
         "possible_duplicate",
         f"This may already be saved: {titles}. Ask the learner whether it is one of "
         "these; if so, use add_note on it. If it is a different concept, call "

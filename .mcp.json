@@ -1,9 +1,9 @@
 {
   "mcpServers": {
-    "pulsar": {
+    "selfmentor": {
       "type": "stdio",
       "command": "uv",
-      "args": ["run", "pulsar-mcp"]
+      "args": ["run", "selfmentor-mcp"]
     }
   }
 }

@@ -5,8 +5,8 @@ template tells Claude to work from the learner's saved notes, not from its own
 knowledge.
 """
 
-from pulsar_mcp.models import Candidate, NextStep, Status
-from pulsar_mcp.subjects import Subject
+from selfmentor_mcp.models import Candidate, NextStep, Status
+from selfmentor_mcp.subjects import Subject
 
 NOTES_ONLY = (
     "Summarize only from the learner's saved notes in this result, not from your "

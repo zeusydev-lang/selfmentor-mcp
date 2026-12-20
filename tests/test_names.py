@@ -2,7 +2,7 @@
 
 import pytest
 
-from pulsar_mcp.names import initials, normalize
+from selfmentor_mcp.names import initials, normalize
 
 
 @pytest.mark.parametrize(
