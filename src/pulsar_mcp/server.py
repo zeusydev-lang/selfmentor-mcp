@@ -22,8 +22,9 @@ from mcp.server.mcpserver.exceptions import ToolError, UnexpectedToolError
 from mcp.types import CallToolResult, TextContent
 from pydantic import Field, ValidationError
 
-from pulsar_mcp import db, store
+from pulsar_mcp import db, search, store
 from pulsar_mcp.errors import PulsarError, invalid_input
+from pulsar_mcp.guidance import next_step
 from pulsar_mcp.models import (
     AddNoteResult,
     Aliases,
@@ -33,12 +34,15 @@ from pulsar_mcp.models import (
     Name,
     NoteIn,
     NoteText,
+    Query,
     QuizQuestions,
     RelatedRefs,
     SaveConceptResult,
+    SearchResult,
     Sources,
+    SubjectInfo,
 )
-from pulsar_mcp.subjects import active_subject
+from pulsar_mcp.subjects import Subject, active_subject
 
 INSTRUCTIONS = (
     "A personal library of AI engineering concepts, written in the learner's own "
@@ -101,6 +105,57 @@ def clock() -> datetime:
 
 
 server = PulsarServer(name="pulsar", instructions=INSTRUCTIONS)
+
+
+def subject_info(subject: Subject) -> SubjectInfo:
+    return SubjectInfo(
+        id=subject.id,
+        name=subject.name,
+        description=subject.description,
+        categories=list(subject.categories),
+    )
+
+
+@server.tool()
+@tool_errors
+def search_knowledge(
+    query: Annotated[
+        Query,
+        Field(
+            description=(
+                "What the learner wants to look up: a title, an acronym or a few "
+                "words. Ask them to recall the topic before you show the result."
+            )
+        ),
+    ],
+) -> SearchResult:
+    """Look a topic up in the learner's library of saved concepts.
+
+    Returns found (an exact title or alias), close (one near match), several
+    (up to 5 candidates) or not_found, with the subject and a next_step that says
+    what to do. When there is a concept, its notes are the source of truth.
+    """
+    subject = active_subject()
+    with db.connect() as conn:
+        outcome = search.find(conn, subject, query, clock())
+    view = outcome.view
+    return SearchResult(
+        status=outcome.status,
+        subject=subject_info(subject),
+        concept=view.concept if view else None,
+        progress=view.progress if view else None,
+        candidates=outcome.candidates,
+        related=view.related if view else [],
+        next_step=next_step(
+            outcome.status,
+            query,
+            subject,
+            outcome.candidates,
+            title=view.concept.title if view else None,
+            concept_id=view.concept.id if view else None,
+        ),
+    )
+
 
 # --- Parameter docs shared by save_concept and add_note -----------------------
 

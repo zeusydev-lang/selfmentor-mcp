@@ -294,7 +294,7 @@ def test_unknown_concept(add: Any) -> None:
 
 def test_alias_clash_with_another_concept(save: Any, add: Any, db_conn: Any) -> None:
     save("Retrieval-Augmented Generation", aliases=["RAG"])
-    other = save("Retrieval-Augmented Fine-Tuning").concept
+    other = save("Retrieval-Augmented Fine-Tuning", confirm_new=True).concept
     error = _error(
         add, other.id, aliases=["rag"], text="t", author="learner", sources=["s"]
     )
@@ -308,3 +308,39 @@ def test_link_added_later(save: Any, add: Any) -> None:
     view = add(rag.id, related=["Embeddings", embeddings.id])
     assert [(r.id, r.link) for r in view.related] == [(embeddings.id, "explicit")]
     assert _error(add, rag.id, related=[rag.id]).field == "related.0"
+
+
+# --- near-duplicate guard -----------------------------------------------------
+
+
+def test_acronym_of_an_existing_concept_is_possible_duplicate(
+    save: Any, db_conn: psycopg.Connection
+) -> None:
+    rag = save("Retrieval-Augmented Generation").concept
+    error = _error(save, "RAG")
+    assert error.code == "possible_duplicate"
+    assert error.details == {
+        "candidates": [{"id": rag.id, "title": rag.title, "category": "rag"}]
+    }
+    assert "confirm_new" in error.message
+    assert _count(db_conn, "concepts") == 1
+
+
+def test_confirmed_as_new_is_saved(save: Any) -> None:
+    save("Retrieval-Augmented Generation")
+    view = save("RAG", confirm_new=True)
+    assert view.concept.title == "RAG"
+
+
+def test_guard_checks_aliases_too(save: Any) -> None:
+    embeddings = save("Embeddings", category="embeddings").concept
+    error = _error(
+        save, "Vector representations", category="embeddings", aliases=["embedings"]
+    )
+    assert error.code == "possible_duplicate"
+    assert [c["id"] for c in error.details["candidates"]] == [embeddings.id]
+
+
+def test_unrelated_save_passes_the_guard(save: Any) -> None:
+    save("Retrieval-Augmented Generation")
+    assert save("Embeddings", category="embeddings").concept.title == "Embeddings"
