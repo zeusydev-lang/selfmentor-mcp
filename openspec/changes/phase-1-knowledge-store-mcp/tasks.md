@@ -2,12 +2,12 @@
 
 ## 1. Setup and infrastructure
 
-- [ ] 1.1 Confirm the new dependencies with the user (`mcp>=2.3`, `psycopg[binary]`, `python-dotenv`; dev: `anyio` if not pulled in), then `uv add` them; verify `uv sync` succeeds and `uv run python -c "import mcp, psycopg, dotenv"` runs
-- [ ] 1.2 Add `docker-compose.yml` (postgres:17 on 5433, named volume) and `docker/init.sql` that creates `pulsar_test` and enables `pg_trgm` in both databases; verify `docker compose up -d` (from PowerShell) and `psql` can connect to both databases
-- [ ] 1.3 Add `DATABASE_URL` and `TEST_DATABASE_URL` to `.env.example` (local placeholders, no real secrets); verify `.env` is still git-ignored
-- [ ] 1.4 Write `migrations/001_init.sql` (concepts, concept_names, concept_initials, notes, note_sources, concept_links, quiz_questions, quiz_attempts, recalls, with constraints and indexes per design) and `src/pulsar_mcp/migrate.py`; verify `uv run python -m pulsar_mcp.migrate` applies it once and does nothing on a second run
-- [ ] 1.5 Add `db.py` (load `.env`, connect, map connection failures to `storage_unavailable` with the password removed) and `errors.py` (`PulsarError`); add unit tests for password redaction and the missing-URL error and verify they pass
-- [ ] 1.6 Add `tests/conftest.py`: migrate the test database once, truncate tables before each test, refuse to run if `TEST_DATABASE_URL == DATABASE_URL`, skip `db` tests if Postgres can't be reached, and provide fixed clock and subjects-file fixtures; register the `db` marker; verify `uv run pytest` passes both with Docker up and with it stopped (db tests skipped)
+- [x] 1.1 Confirm the new dependencies with the user (`mcp>=2.3`, `psycopg[binary]`, `python-dotenv`; dev: `anyio` if not pulled in), then `uv add` them; verify `uv sync` succeeds and `uv run python -c "import mcp, psycopg, dotenv"` runs
+- [x] 1.2 Add `db/setup.sql` (creates the `pulsar` role and the `pulsar` and `pulsar_test` databases, enables `pg_trgm` in both) for the native Postgres 18 service on 5433, plus `docker-compose.yml` (postgres:17 on 5434, named volume) with `docker/init.sql` as the alternative; verify that after the user runs `db/setup.sql`, `psql` can connect to both databases as `pulsar` and `pg_trgm` is enabled
+- [x] 1.3 Add `DATABASE_URL` and `TEST_DATABASE_URL` to `.env.example` (local placeholders, no real secrets); verify `.env` is still git-ignored
+- [x] 1.4 Write `migrations/001_init.sql` (concepts, concept_names, concept_initials, notes, note_sources, concept_links, quiz_questions, quiz_attempts, recalls, with constraints and indexes per design) and `src/pulsar_mcp/migrate.py`; verify `uv run python -m pulsar_mcp.migrate` applies it once and does nothing on a second run
+- [x] 1.5 Add `db.py` (load `.env`, connect, map connection failures to `storage_unavailable` with the password removed) and `errors.py` (`PulsarError`); add unit tests for password redaction and the missing-URL error and verify they pass
+- [x] 1.6 Add `tests/conftest.py`: migrate the test database once, truncate tables before each test, refuse to run if `TEST_DATABASE_URL == DATABASE_URL`, skip `db` tests if Postgres can't be reached, and provide fixed clock and subjects-file fixtures; register the `db` marker; verify `uv run pytest` passes both with the database reachable and with `TEST_DATABASE_URL` pointing at a closed port (db tests skipped)
 
 ## 2. Foundations: server, names, subjects
 
@@ -43,7 +43,7 @@
 ## 6. Claude Code integration and docs
 
 - [ ] 6.1 Add a project-scoped `.mcp.json` launching `uv run pulsar-mcp`; add an `mcp.Client` test that lists exactly the six tools, each with an output schema; verify it passes
-- [ ] 6.2 Update README (Docker setup from PowerShell, migrations, `.env`, `subjects.toml`, running the tests, connecting from Claude Code, the recall → search → quiz flow) and the CLAUDE.md commands; verify the README steps work after a clean `docker compose down -v`
+- [ ] 6.2 Update README (database setup with `db/setup.sql` or Docker, migrations, `.env`, `subjects.toml`, running the tests, connecting from Claude Code, the recall → search → quiz flow) and the CLAUDE.md commands; verify the README steps work on fresh `pulsar` and `pulsar_test` databases
 - [ ] 6.3 End-to-end check from Claude Code: `/mcp` shows pulsar connected; recall a topic, see `not_found` → save_new, save it with a source and quiz; search it again (found + recall_first, record_recall logged); add a note and an alias; get the due quiz, answer one wrongly (review_note) and one correctly; ask about an out-of-scope topic and see that nothing is saved; record the outcome in the PR description
 - [ ] 6.4 Run `uv run ruff format .`, `uv run ruff check .` and `uv run pytest`; verify all are clean and no LLM SDK appears in `uv tree`
 
