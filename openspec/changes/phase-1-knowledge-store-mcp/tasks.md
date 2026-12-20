@@ -34,11 +34,11 @@
 
 ## 5. quiz-review: get_quiz, submit_quiz_result, record_recall
 
-- [ ] 5.1 Implement the pure functions `quiz.schedule()` and `quiz.mastery()`; add unit tests for box 2 correct → 3 (+7d), box 5 correct → 5 (+30d), box 4 wrong → 1 (+1d), boxes [5, 3] → 0.75, new questions → 0, and no questions → None; verify they pass
-- [ ] 5.2 Implement `quiz.get_for_concept()` and `quiz.get_due(now, limit)` (grouped by concept, earliest due first, `remaining_due`, `next_due_at`); add db tests for a known concept, a concept without questions, an unknown id, 14 due with a limit of 10, nothing due, and questions due straight after saving; verify they pass
-- [ ] 5.3 Implement `quiz.submit(question_id, correct, learner_answer, now)`: insert the attempt, reschedule, recompute score and best_score in one transaction, and return `review_note` on a wrong answer; add db tests for an attempt recorded with an answer, an unknown question recording nothing, best_score kept after a drop, and review_note for tied and untied questions; verify they pass
-- [ ] 5.4 Implement `recall.record(concept_id, grade, gaps, recall_text, now)`; add db tests for a recall logged (count, grade, time), an invalid grade, an unknown concept, and that a solid recall leaves boxes, due state and score unchanged; verify they pass
-- [ ] 5.5 Register the `get_quiz` (`target`: concept id or "due", `limit`), `submit_quiz_result` and `record_recall` tools, with descriptions telling Claude to ask before revealing answers and to use `review_note`; add `mcp.Client` tests for structured output and the `invalid_input`, `concept_not_found` and `question_not_found` errors; verify they pass
+- [x] 5.1 Implement the pure functions `quiz.schedule()` and `quiz.mastery()`; add unit tests for box 2 correct → 3 (+7d), box 5 correct → 5 (+30d), box 4 wrong → 1 (+1d), boxes [5, 3] → 0.75, new questions → 0, and no questions → None; verify they pass
+- [x] 5.2 Implement `quiz.get_for_concept()` and `quiz.get_due(now, limit)` (grouped by concept, earliest due first, `remaining_due`, `next_due_at`); add db tests for a known concept, a concept without questions, an unknown id, 14 due with a limit of 10, nothing due, and questions due straight after saving; verify they pass
+- [x] 5.3 Implement `quiz.submit(question_id, correct, learner_answer, now)`: insert the attempt, reschedule, recompute score and best_score in one transaction, and return `review_note` on a wrong answer; add db tests for an attempt recorded with an answer, an unknown question recording nothing, best_score kept after a drop, and review_note for tied and untied questions; verify they pass
+- [x] 5.4 Implement `recall.record(concept_id, grade, gaps, recall_text, now)`; add db tests for a recall logged (count, grade, time), an invalid grade, an unknown concept, and that a solid recall leaves boxes, due state and score unchanged; verify they pass
+- [x] 5.5 Register the `get_quiz` (`target`: concept id or "due", `limit`), `submit_quiz_result` and `record_recall` tools, with descriptions telling Claude to ask before revealing answers and to use `review_note`; add `mcp.Client` tests for structured output and the `invalid_input`, `concept_not_found` and `question_not_found` errors; verify they pass
 
 ## 6. Claude Code integration and docs
 

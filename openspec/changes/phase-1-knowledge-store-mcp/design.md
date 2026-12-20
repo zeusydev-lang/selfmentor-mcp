@@ -68,7 +68,8 @@ One function, `load_concept(conn, id, now)`, builds the `Concept`, `Progress` an
 
 ### Leitner scheduling, mastery, recall
 - `INTERVALS = {1: 1, 2: 3, 3: 7, 4: 14, 5: 30}` days. `schedule(box, correct, at) -> (new_box, next_review_at)` is pure.
-- `mastery(boxes) -> Decimal | None` = `round(mean((b - 1) / 4), 2)`, or None when there are no questions. `best_score = max(best_score, score)`.
+- `mastery(boxes) -> Decimal | None` = `round(mean((b - 1) / 4), 2)`, or None when there are no questions. `best_score = max(best_score, score)`. It rounds half up (0.125 gives 0.13, as Postgres `round` does), and every write that changes boxes stores its result through `store.refresh_score`, so there is one scoring rule.
+- `get_quiz` always sets `next_due_at` to the earliest review after now (for "due", across the subject; for a concept, within it), or null when there is none. When nothing is due, that is the next review the spec asks for.
 - Scheduling is per question. A concept is due when any of its questions is due.
 - `record_recall` only inserts into `recalls`. Progress reads `count`, `max(recalled_at)` and the latest grade from that table.
 - Time comes from an injectable clock (`now: Callable[[], datetime]`, UTC), so tests can fix it. "Due" queries take `now` as a parameter.

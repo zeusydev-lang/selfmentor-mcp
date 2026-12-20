@@ -1,7 +1,7 @@
 """Tests for the tool input limits and the output models."""
 
 from datetime import UTC, datetime
-from typing import Any, Literal
+from typing import Any
 
 import pytest
 from pydantic import ValidationError, validate_call
@@ -24,6 +24,7 @@ from pulsar_mcp.models import (
     QuestionId,
     QuizLimit,
     QuizQuestions,
+    QuizTarget,
     RecallText,
     RelatedRefs,
     SearchResult,
@@ -61,7 +62,7 @@ def add_note(
 
 
 @validate_call
-def get_quiz(target: ConceptId | Literal["due"], limit: QuizLimit = 10) -> None: ...
+def get_quiz(target: QuizTarget, limit: QuizLimit = 10) -> None: ...
 
 
 @validate_call
@@ -220,8 +221,10 @@ def test_other_tool_limits(call: Any, kwargs: dict[str, Any], field: str) -> Non
 
 
 def test_quiz_target_other_than_due_names_target() -> None:
-    field, _ = _rejected(get_quiz, target="soon")
-    assert field.startswith("target")
+    for bad in ("soon", 0, None):
+        field, message = _rejected(get_quiz, target=bad)
+        assert field == "target"
+        assert message == 'target: target must be a concept id or "due"'
 
 
 def test_search_result_serializes_to_json() -> None:

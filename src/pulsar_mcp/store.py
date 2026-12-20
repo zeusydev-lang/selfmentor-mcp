@@ -16,7 +16,7 @@ from psycopg import errors as pg_errors
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
-from pulsar_mcp import search
+from pulsar_mcp import quiz, search
 from pulsar_mcp.errors import PulsarError
 from pulsar_mcp.models import (
     Author,
@@ -359,7 +359,7 @@ def load_concept(
 
 
 @contextmanager
-def _transaction(conn: psycopg.Connection) -> Iterator[None]:
+def transaction(conn: psycopg.Connection) -> Iterator[None]:
     """One transaction for a write; database failures become structured errors."""
     try:
         with conn.transaction():
@@ -558,22 +558,27 @@ def _insert_questions(
 
 
 def refresh_score(conn: psycopg.Connection, concept_id: int) -> None:
-    """Set score to the mean of (box - 1) / 4 over the questions, and keep the best.
+    """Set score from the question boxes (`quiz.mastery`), and keep the best.
 
     With no questions, score stays null. GREATEST ignores nulls, so the first
     questions take best_score from null to the new score.
     """
+    boxes = [
+        box
+        for (box,) in conn.execute(
+            "SELECT box FROM quiz_questions WHERE concept_id = %s", (concept_id,)
+        )
+    ]
+    score = quiz.mastery(boxes)
     conn.execute(
         """
-        UPDATE concepts c
-        SET score = s.score,
-            best_score = CASE WHEN s.score IS NULL THEN c.best_score
-                              ELSE GREATEST(c.best_score, s.score) END
-        FROM (SELECT round(avg((box - 1) / 4.0), 2) AS score
-              FROM quiz_questions WHERE concept_id = %s) s
-        WHERE c.id = %s
+        UPDATE concepts
+        SET score = %(score)s,
+            best_score = CASE WHEN %(score)s::numeric IS NULL THEN best_score
+                              ELSE GREATEST(best_score, %(score)s::numeric) END
+        WHERE id = %(id)s
         """,
-        (concept_id, concept_id),
+        {"score": score, "id": concept_id},
     )
 
 
@@ -634,7 +639,7 @@ def save_concept(
     if write.category not in subject.categories:
         raise _out_of_scope(write.category, subject)
 
-    with _transaction(conn):
+    with transaction(conn):
         names = [Named(write.title, "title"), *write.aliases]
         _check_clashes(conn, subject.id, names, own_id=None)
         if not confirm_new:
@@ -686,7 +691,7 @@ def add_note(
         quiz_questions=quiz_questions,
     )
 
-    with _transaction(conn):
+    with transaction(conn):
         found = conn.execute(
             "SELECT id FROM concepts WHERE id = %s AND subject = %s FOR UPDATE",
             (concept_id, subject.id),

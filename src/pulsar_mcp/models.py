@@ -11,7 +11,15 @@ Output models give each tool its output schema.
 from datetime import datetime
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    ValidationError,
+    ValidatorFunctionWrapHandler,
+    WrapValidator,
+)
+from pydantic_core import PydanticCustomError
 
 # --- Limits -----------------------------------------------------------------
 
@@ -62,6 +70,19 @@ Gap = Annotated[str, Field(min_length=1, max_length=MAX_GAP)]
 Gaps = Annotated[list[Gap], Field(max_length=MAX_GAPS)]
 RecallText = Annotated[str, Field(max_length=MAX_RECALL_TEXT)]
 QuizLimit = Annotated[int, Field(ge=1, le=QUIZ_LIMIT_MAX)]
+
+
+def _one_target_error(value: object, handler: ValidatorFunctionWrapHandler) -> object:
+    """Report a bad quiz target once, at `target`, not once per union branch."""
+    try:
+        return handler(value)
+    except ValidationError:
+        raise PydanticCustomError(
+            "quiz_target", 'target must be a concept id or "due"'
+        ) from None
+
+
+QuizTarget = Annotated[ConceptId | Literal["due"], WrapValidator(_one_target_error)]
 
 
 class _Input(BaseModel):
