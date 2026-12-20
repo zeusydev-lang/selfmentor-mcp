@@ -11,10 +11,10 @@
 
 ## 2. Foundations: server, names, subjects
 
-- [ ] 2.1 Create `server.py` with `MCPServer("pulsar")`, the error wrapper (`PulsarError` → `ToolError` with a JSON body), and `main()` running stdio; point the `pulsar-mcp` script at `pulsar_mcp.server:main` and remove the placeholder `main()`; verify `uv run pulsar-mcp` starts and waits on stdin
-- [ ] 2.2 Add `names.py` with `normalize()` and `initials()` (all words, and with small words skipped; hyphens split words; only for names of two or more words); add unit tests for case and whitespace, "Retrieval-Augmented Generation" → `rag`, "Mixture of Experts" → `moe` and `me`, and that single words give none; verify they pass
-- [ ] 2.3 Add `subjects.toml` (the `ai-engineering` subject with its nine categories) and `subjects.py` (load with `tomllib`, validate, expose the active subject, `PULSAR_SUBJECTS_FILE` override); add unit tests for the shipped config, an added category, and a malformed file; verify they pass
-- [ ] 2.4 Add `models.py` with the input models, including size limits as `Field` constraints, and the output models (`Concept`, `Note`, `Progress`, `Related`, `Candidate`, `NextStep`, `SubjectInfo`); add unit tests that over-limit input fails with the field path; verify they pass
+- [x] 2.1 Create `server.py` with `MCPServer("pulsar")`, the error wrapper (`PulsarError` → an error result whose text is the error JSON), and `main()` running stdio; point the `pulsar-mcp` script at `pulsar_mcp.server:main` and remove the placeholder `main()`; verify `uv run pulsar-mcp` starts and waits on stdin
+- [x] 2.2 Add `names.py` with `normalize()` and `initials()` (all words, and with small words skipped; hyphens split words; only for names of two or more words); add unit tests for case and whitespace, "Retrieval-Augmented Generation" → `rag`, "Mixture of Experts" → `moe` and `me`, and that single words give none; verify they pass
+- [x] 2.3 Add `subjects.toml` (the `ai-engineering` subject with its nine categories) and `subjects.py` (load with `tomllib`, validate, expose the active subject, `PULSAR_SUBJECTS_FILE` override); add unit tests for the shipped config, an added category, and a malformed file; verify they pass
+- [x] 2.4 Add `models.py` with the input models, including size limits as `Field` constraints, and the output models (`Concept`, `Note`, `Progress`, `Related`, `Candidate`, `NextStep`, `SubjectInfo`); add unit tests that over-limit input fails with the field path; verify they pass
 
 ## 3. concept-store: save_concept and add_note
 

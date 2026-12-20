@@ -1,0 +1,24 @@
+# Study subjects for pulsar-mcp.
+#
+# Each subject has an id, a name, a description and a list of category ids.
+# Phase 1 uses one subject, which is active for every tool. To add a category,
+# add it to the list and restart the server: no database migration is needed.
+# Removing a category doesn't touch concepts already saved in it.
+#
+# Set PULSAR_SUBJECTS_FILE to use a different file.
+
+[[subjects]]
+id = "ai-engineering"
+name = "AI Engineering"
+description = "How to build, evaluate and run systems on top of large language models."
+categories = [
+  "llm-fundamentals",
+  "prompting",
+  "rag",
+  "embeddings",
+  "agents",
+  "evals",
+  "safety",
+  "mlops",
+  "data",
+]
