@@ -5,13 +5,17 @@ A mentor you build yourself: an MCP knowledge store with search, save, and space
 ## Commands
 - Install / sync: `uv sync`
 - Run tests: `uv run pytest`
+- Migrate: `uv run python -m pulsar_mcp.migrate` (test database: `--test`)
+- Run the server (stdio): `uv run pulsar-mcp`. Claude Code starts it from `.mcp.json`.
 - Format: `uv run ruff format .`
 - Lint: `uv run ruff check .` (auto-fix: `--fix`)
 - Add a package: `uv add <package>` (dev: `uv add --dev <package>`)
 
 ## Layout
 - `src/pulsar_mcp/`: source code
-- `tests/`: unit tests
+- `tests/`: pure unit tests, `db` tests (TEST_DATABASE_URL, wiped per test) and `mcp.Client` tool tests (`tool_env` fixture)
+- `migrations/`: SQL schema; `db/setup.sql`: one-time database setup
+- `subjects.toml`: the active subject and its categories
 - `evals/`: LLM and quality evals
 
 ## Conventions

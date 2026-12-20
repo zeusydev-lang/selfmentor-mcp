@@ -7,6 +7,7 @@ import pytest
 from mcp import Client
 from pydantic import BaseModel, Field
 
+from pulsar_mcp.db import PROJECT_ROOT
 from pulsar_mcp.errors import PulsarError
 from pulsar_mcp.server import PulsarServer, server, tool_errors
 
@@ -101,3 +102,32 @@ async def test_unexpected_crash_hides_its_details() -> None:
         result = await client.call_tool("crash", {})
     assert result.is_error
     assert "secret internal detail" not in result.content[0].text
+
+
+SIX_TOOLS = {
+    "search_knowledge",
+    "save_concept",
+    "add_note",
+    "get_quiz",
+    "submit_quiz_result",
+    "record_recall",
+}
+
+
+@pytest.mark.anyio
+async def test_exactly_the_six_tools_each_with_schemas() -> None:
+    async with Client(server) as client:
+        tools = (await client.list_tools()).tools
+    assert {tool.name for tool in tools} == SIX_TOOLS
+    assert len(tools) == 6
+    for tool in tools:
+        assert tool.description, tool.name
+        assert tool.input_schema["type"] == "object", tool.name
+        assert tool.output_schema and tool.output_schema["type"] == "object", tool.name
+
+
+def test_mcp_json_launches_the_server() -> None:
+    config = json.loads((PROJECT_ROOT / ".mcp.json").read_text(encoding="utf-8"))
+    pulsar = config["mcpServers"]["pulsar"]
+    assert (pulsar["command"], pulsar["args"]) == ("uv", ["run", "pulsar-mcp"])
+    assert "env" not in pulsar  # the password stays in .env

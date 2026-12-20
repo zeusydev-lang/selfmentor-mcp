@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "pulsar": {
+      "type": "stdio",
+      "command": "uv",
+      "args": ["run", "pulsar-mcp"]
+    }
+  }
+}
