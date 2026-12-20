@@ -94,7 +94,8 @@ The unique index is the backstop if two saves race.
 Alternative: mocking psycopg, rejected because search behaviour lives in SQL (trigram, full text) and needs a real Postgres to test.
 
 ### Local infrastructure
-- `docker-compose.yml`: `postgres:17` on host port **5433**, a named volume, and an init script that creates `pulsar_test` and enables `pg_trgm` in both databases. The migration also runs `CREATE EXTENSION IF NOT EXISTS pg_trgm`.
+- **This machine uses the native Postgres 18 service on port 5433** (Docker isn't installed, and native Postgres 17 already holds 5432). `db/setup.sql`, run once as the `postgres` superuser, creates a `pulsar` login role and the `pulsar` and `pulsar_test` databases owned by it, and enables `pg_trgm` in both. The migration also runs `CREATE EXTENSION IF NOT EXISTS pg_trgm`.
+- `docker-compose.yml` is kept for machines without native Postgres: `postgres:17` on host port **5434** (so it can't clash with either native service), a named volume, and `docker/init.sql` doing the same setup. Phase 2 may move to Neon; the code only reads `DATABASE_URL`, so that is a URL change plus a migration run.
 - `.mcp.json` (project-scoped, committed, no secrets): `{"mcpServers": {"pulsar": {"command": "uv", "args": ["run", "pulsar-mcp"]}}}`. The `pulsar-mcp` script points to `pulsar_mcp.server:main`.
 
 ## Risks / Trade-offs
@@ -105,8 +106,8 @@ Alternative: mocking psycopg, rejected because search behaviour lives in SQL (tr
 - [`get_quiz` returns answers, so Claude could reveal them early] → tool descriptions say ask first. Real enforcement would need server-side grading, which is out of scope.
 - [Notes can't be edited in Phase 1, so a wrong note stays] → `add_note` with a correction. Editing comes in a later phase, and `note_id` on questions already shows which questions would be affected.
 - [Removing a category from the config leaves concepts with an unknown category] → they stay readable; a later phase can add a check.
-- [Docker isn't on PATH in Git Bash on this machine] → the README says to run `docker compose` from PowerShell; db tests skip cleanly.
+- [Creating the role and databases needs the `postgres` superuser password, which only the user has] → `db/setup.sql` is run once by the user with `psql`; db tests skip cleanly until it has been run.
 
 ## Migration Plan
 
-This is a new install with nothing to migrate. Rollback means `docker compose down -v` and removing `.mcp.json`.
+This is a new install with nothing to migrate. Rollback means dropping the `pulsar` and `pulsar_test` databases and the `pulsar` role (or `docker compose down -v`), and removing `.mcp.json`.

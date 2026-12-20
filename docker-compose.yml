@@ -1,0 +1,19 @@
+# Alternative to a native Postgres, for machines that have Docker.
+# Host port 5434 so it can't clash with native Postgres on 5432 or 5433.
+#   PULSAR_DB_PASSWORD=choose-a-password docker compose up -d
+# Then use port 5434 in DATABASE_URL and TEST_DATABASE_URL.
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: pulsar
+      POSTGRES_DB: pulsar
+      POSTGRES_PASSWORD: ${PULSAR_DB_PASSWORD:?set PULSAR_DB_PASSWORD}
+    ports:
+      - "5434:5432"
+    volumes:
+      - pulsar-data:/var/lib/postgresql/data
+      - ./docker/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+
+volumes:
+  pulsar-data:
