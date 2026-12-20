@@ -1,2 +1,1 @@
-def main() -> None:
-    print("Hello from pulsar-mcp!")
+"""pulsar-mcp: an MCP knowledge store with search, save and spaced-review quizzes."""

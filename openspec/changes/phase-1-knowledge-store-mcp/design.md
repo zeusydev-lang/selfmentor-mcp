@@ -21,7 +21,7 @@ The repo is a fresh uv scaffold: `src/pulsar_mcp/__init__.py` has a placeholder 
 ### Module layout
 - `server.py`: the `MCPServer("pulsar")` instance, the six tools, the error wrapper, and `main()` (stdio).
 - `models.py`: Pydantic input and output models (`NoteIn`, `QuizQuestionIn`, `Concept`, `Note`, `Progress`, `Related`, `Candidate`, `NextStep`, `SubjectInfo`, results per tool). These give each tool its output schema.
-- `errors.py`: `PulsarError(code, message, field=None, details=None)`. `server.py` turns it into `ToolError(json.dumps({...}))`, which makes the error result's text a JSON object.
+- `errors.py`: `PulsarError(code, message, field=None, details=None)`, plus `invalid_input()` that turns a pydantic `ValidationError` into one error naming every failing field path. `server.py` returns errors as a `CallToolResult(is_error=True)` whose only text is the error's JSON: a `@tool_errors` wrapper does this for errors raised in a tool, and a `PulsarServer(MCPServer)` subclass overrides `call_tool` for arguments the SDK rejects before the tool runs. (Raising `ToolError` isn't enough: the SDK prefixes its text with "Error executing tool …", so it wouldn't be a JSON object.)
 - `subjects.py`: loads and validates `subjects.toml` (read with the standard library's `tomllib`) (a list of subjects, each with id, name, description and categories) and exposes the active subject. Phase 1 picks the only entry.
 - `names.py`: `normalize()` and `initials()`, which give the full and small-word-skipping acronym forms.
 - `db.py`: reads `DATABASE_URL` (through python-dotenv) and opens a psycopg connection for each tool call. A connection failure becomes `storage_unavailable`, with the password removed.
