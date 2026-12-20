@@ -16,9 +16,11 @@ from psycopg import errors as pg_errors
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
+from pulsar_mcp import search
 from pulsar_mcp.errors import PulsarError
 from pulsar_mcp.models import (
     Author,
+    Candidate,
     Concept,
     Note,
     NoteIn,
@@ -575,6 +577,31 @@ def refresh_score(conn: psycopg.Connection, concept_id: int) -> None:
     )
 
 
+def _guard_near_duplicates(
+    conn: psycopg.Connection, subject_id: str, names: list[Named]
+) -> None:
+    """`possible_duplicate` if the new title or any alias is close to a saved concept.
+
+    Uses the same `search.candidates()` as search_knowledge, on each name, and
+    keeps the best-ranked distinct concepts, up to 5.
+    """
+    found: dict[int, Candidate] = {}
+    for name in names:
+        for candidate in search.candidates(conn, subject_id, name.value):
+            found.setdefault(candidate.id, candidate)
+    if not found:
+        return
+    listed = list(found.values())[: search.MAX_CANDIDATES]
+    titles = "; ".join(f'"{c.title}" (concept {c.id})' for c in listed)
+    raise PulsarError(
+        "possible_duplicate",
+        f"This may already be saved: {titles}. Ask the learner whether it is one of "
+        "these; if so, use add_note on it. If it is a different concept, call "
+        "save_concept again with confirm_new true. Nothing was saved.",
+        details={"candidates": [c.model_dump() for c in listed]},
+    )
+
+
 def save_concept(
     conn: psycopg.Connection,
     subject: Subject,
@@ -610,7 +637,8 @@ def save_concept(
     with _transaction(conn):
         names = [Named(write.title, "title"), *write.aliases]
         _check_clashes(conn, subject.id, names, own_id=None)
-        # The near-duplicate guard (skipped with confirm_new) runs here: group 4.
+        if not confirm_new:
+            _guard_near_duplicates(conn, subject.id, names)
         own_names = {normalize(n.value) for n in names}
         links = _resolve_related(conn, subject.id, write.related, None, own_names)
 

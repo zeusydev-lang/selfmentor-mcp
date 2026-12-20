@@ -26,11 +26,11 @@
 
 ## 4. knowledge-search: search_knowledge and the near-duplicate guard
 
-- [ ] 4.1 Implement `search.candidates(conn, subject, text)`: approximate names, initials and full text over the title and notes, grouped per concept, ranked, top 5; add db tests for "embedings", "RAG" against an expanded title, "vector" giving two, and "cross-encoder" found in a note; tune the thresholds until they pass
-- [ ] 4.2 Implement `search.find()`: normalized exact match → found, otherwise candidates → close / several / not_found, and attach the concept via `load_concept` for found and close; add db tests for match by title, by alias, a normalized query, and not_found; verify they pass
-- [ ] 4.3 Implement `guidance.next_step()` with the recall_first, show (alias offer for close) and save_new (scope check first, recall as it stands or fill gaps, both versions, source required) templates; add unit tests for each action and its key phrases; verify they pass
-- [ ] 4.4 Wire the near-duplicate guard into `save_concept` (same `candidates()` on the title and aliases, `possible_duplicate` with candidates in `details`, skipped with `confirm_new`); add db tests for "RAG" against "Retrieval-Augmented Generation" and for a confirmed retry; verify they pass
-- [ ] 4.5 Register the `search_knowledge` tool; add `mcp.Client` tests that a saved concept searched by title returns `found` with `next_step.action == "recall_first"` and all notes, that `subject` is present, that a concept without a quiz shows null scores, and that a blank query errors; verify they pass
+- [x] 4.1 Implement `search.candidates(conn, subject, text)`: approximate names, initials and full text over the title and notes, grouped per concept, ranked, top 5; add db tests for "embedings", "RAG" against an expanded title, "vector" giving two, and "cross-encoder" found in a note; tune the thresholds until they pass
+- [x] 4.2 Implement `search.find()`: normalized exact match → found, otherwise candidates → close / several / not_found, and attach the concept via `load_concept` for found and close; add db tests for match by title, by alias, a normalized query, and not_found; verify they pass
+- [x] 4.3 Implement `guidance.next_step()` with the recall_first, show (alias offer for close) and save_new (scope check first, recall as it stands or fill gaps, both versions, source required) templates; add unit tests for each action and its key phrases; verify they pass
+- [x] 4.4 Wire the near-duplicate guard into `save_concept` (same `candidates()` on the title and aliases, `possible_duplicate` with candidates in `details`, skipped with `confirm_new`); add db tests for "RAG" against "Retrieval-Augmented Generation" and for a confirmed retry; verify they pass
+- [x] 4.5 Register the `search_knowledge` tool; add `mcp.Client` tests that a saved concept searched by title returns `found` with `next_step.action == "recall_first"` and all notes, that `subject` is present, that a concept without a quiz shows null scores, and that a blank query errors; verify they pass
 
 ## 5. quiz-review: get_quiz, submit_quiz_result, record_recall
 
