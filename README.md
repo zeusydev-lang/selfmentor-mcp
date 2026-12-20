@@ -121,3 +121,7 @@ New questions are due straight away. A right answer moves a question up a box an
 - `db/setup.sql`, `docker-compose.yml`: database setup
 - `tests/`: pytest suite (pure unit tests, `db` tests, and `mcp.Client` tool tests)
 - `openspec/`: specs and changes; behaviour changes start here
+
+## License
+
+[MIT](LICENSE)
